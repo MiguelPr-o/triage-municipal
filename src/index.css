@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --color-institucional-50: #f2f5f9;
+  --color-institucional-100: #e3e9f2;
+  --color-institucional-200: #c5d2e4;
+  --color-institucional-500: #2f5597;
+  --color-institucional-600: #254580;
+  --color-institucional-700: #1d3666;
+  --color-institucional-900: #101f3d;
+  --color-exito-500: #1f7a4d;
+  --color-alerta-500: #b45309;
+  --color-peligro-500: #b91c1c;
+  --color-info-500: #1d4ed8;
+  --animate-fade-in: fade-in 0.2s ease-out;
+  --animate-slide-in: slide-in 0.25s ease-out;
+}
+
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slide-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+
+body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal; font-style: normal; font-size: 24px; line-height: 1;
+  letter-spacing: normal; text-transform: none; display: inline-block;
+  white-space: nowrap; word-wrap: normal; direction: ltr;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
