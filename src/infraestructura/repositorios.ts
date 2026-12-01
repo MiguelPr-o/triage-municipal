@@ -1,6 +1,7 @@
 import { db } from './db';
 import type { IRepositorioReportes, IRepositorioColonias, IRepositorioCuadrillas, IRepositorioBitacora, IRepositorioUsuarios, Paginacion } from '../dominio/repositorios';
 import type { ReporteCiudadano, Colonia, Cuadrilla, RegistroBitacora } from '../dominio';
+import { ErrorPermisos } from '../dominio/errores';
 
 const delay = (ms = 300) => new Promise((r) => setTimeout(r, ms));
 
@@ -26,9 +27,16 @@ export class RepositorioReportes implements IRepositorioReportes {
   }
   async obtener(id: string) { await delay(100); return (await db.reportes.get(id)) ?? null; }
   async crear(r: ReporteCiudadano) { await delay(); await db.reportes.add(r); return r; }
-  async actualizar(r: ReporteCiudadano) { await delay(); await db.reportes.put(r); return r; }
+  async actualizar(r: ReporteCiudadano) {
+    await delay();
+    const actual = await db.reportes.get(r.id);
+    if (actual?.estatus === 'Resuelto') {
+      throw new ErrorPermisos('El reporte resuelto no puede editarse');
+    }
+    await db.reportes.put(r);
+    return r;
+  }
 }
-
 export class RepositorioColonias implements IRepositorioColonias {
   async listar(filtros?: { busqueda?: string } & Paginacion) {
     await delay();

@@ -31,6 +31,14 @@ export default function Catalogos({ rol = 'Admin' }: { rol?: 'Capturista' | 'Sup
   };
 
   useEffect(() => { cargar(); }, []);
+  // Inicializar estado del formulario con valor válido por defecto si catálogos cargan async
+  useEffect(() => {
+    if (modalC && !modalC.especialidad) setModalC({ ...modalC, especialidad: ESPECIALIDADES[0] });
+  }, [modalC]);
+  useEffect(() => {
+    if (modalCol && !modalCol.zona) setModalCol({ ...modalCol, zona: ZONAS[0] });
+    if (modalCol && !modalCol.indiceConectividad) setModalCol({ ...modalCol, indiceConectividad: 'Medio' });
+  }, [modalCol]);
 
   const guardarCuadrilla = async () => {
     if (!modalC?.nombre || !modalC?.responsable || !modalC?.especialidad) { setError('Campos obligatorios'); return; }
@@ -95,7 +103,7 @@ export default function Catalogos({ rol = 'Admin' }: { rol?: 'Capturista' | 'Sup
             <UI.CampoTexto value={busqueda} onChange={setBusqueda} placeholder="Buscar nombre/responsable" />
             <UI.Selector value={filtroEsp as any} opciones={[{ valor: '' as any, etiqueta: 'Todas especialidades' }, ...ESPECIALIDADES.map(e => ({ valor: e as any, etiqueta: e }))]} onChange={setFiltroEsp as any} />
             <UI.Selector value={filtroActiva as any} opciones={[{ valor: '' as any, etiqueta: 'Todos estados' }, { valor: 'true' as any, etiqueta: 'Activas' }, { valor: 'false' as any, etiqueta: 'Inactivas' }]} onChange={setFiltroActiva as any} />
-            <UI.Boton onClick={() => setModalC({ activa: true })}>Nueva cuadrilla</UI.Boton>
+            <UI.Boton onClick={() => setModalC({ activa: true, especialidad: ESPECIALIDADES[0] })}>Nueva cuadrilla</UI.Boton>
           </div>
           {cuadrillasFiltradas.length === 0 ? <UI.EstadoVacio mensaje="Sin cuadrillas" /> : (
             <UI.Tabla datos={cuadrillasFiltradas} columnas={[
@@ -118,7 +126,7 @@ export default function Catalogos({ rol = 'Admin' }: { rol?: 'Capturista' | 'Sup
       {tab === 'colonias' && (
         <div className="space-y-6">
           {rol !== 'Admin' && <div className="text-alerta-500 text-sm">Solo Admin puede editar colonias.</div>}
-          <UI.Boton onClick={() => { if (rol === 'Admin') setModalCol({ indiceConectividad: 'Medio' }); }} disabled={rol !== 'Admin'}>Nueva colonia</UI.Boton>
+          <UI.Boton onClick={() => { if (rol === 'Admin') setModalCol({ indiceConectividad: 'Medio', zona: ZONAS[0] }); }} disabled={rol !== 'Admin'}>Nueva colonia</UI.Boton>
           {colonias.length === 0 ? <UI.EstadoVacio mensaje="Sin colonias" /> : (
             <UI.Tabla datos={colonias} columnas={[
               { clave: 'nombre', titulo: 'Nombre' },

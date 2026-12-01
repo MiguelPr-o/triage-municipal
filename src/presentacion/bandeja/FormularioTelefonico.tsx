@@ -12,7 +12,19 @@ export default function FormularioTelefonico() {
   const [error, setError] = useState('');
   const [guardando, setGuardando] = useState(false);
 
-  useEffect(() => { contenedor.colonias.listar().then((r) => setColonias(r.items.map((c) => ({ id: c.id, nombre: c.nombre })))); }, []);
+  useEffect(() => {
+    contenedor.colonias.listar().then((r) => {
+      const items = r.items.map((c) => ({ id: c.id, nombre: c.nombre }));
+      setColonias(items);
+      if (items.length > 0) setColoniaId(items[0].id);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (colonias.length > 0 && !colonias.some((c) => c.id === coloniaId)) {
+      setColoniaId(colonias[0].id);
+    }
+  }, [colonias]);
 
   const guardar = async (e: React.FormEvent) => {
     e.preventDefault();

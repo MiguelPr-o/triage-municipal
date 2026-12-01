@@ -4,7 +4,7 @@ import { RepositorioReportes, RepositorioColonias, RepositorioCuadrillas, Reposi
 import type { IRepositorioReportes, IRepositorioColonias, IRepositorioCuadrillas, IRepositorioBitacora, IRepositorioUsuarios } from '../dominio/repositorios';
 import { normalizarReporte, calcularPrioridad } from '../dominio/entidades';
 import type { ReporteCiudadano, RegistroBitacora, Usuario } from '../dominio/entidades';
-import { ErrorAutenticacion, ErrorNoEncontrado } from '../dominio/errores';
+import { ErrorAutenticacion, ErrorNoEncontrado, ErrorPermisos, ErrorValidacion } from '../dominio/errores';
 
 export class Contenedor {
   reportes: IRepositorioReportes;
@@ -69,6 +69,7 @@ export async function clasificarYValidarReporte(texto: string, coloniaId: string
 export async function turnarReporte(reporteId: string, cuadrillaId: string, usuarioNombre: string): Promise<ReporteCiudadano> {
   const r = await contenedor.reportes.obtener(reporteId);
   if (!r) throw new ErrorNoEncontrado();
+  if (r.estatus === 'Resuelto') throw new ErrorPermisos('El reporte resuelto no puede editarse');
   const anterior = r.estatus;
   r.cuadrillaAsignadaId = cuadrillaId;
   r.estatus = 'Turnado';
@@ -94,4 +95,29 @@ export async function registrarLlamada(datos: Partial<ReporteCiudadano>, usuario
 
 export async function consultarBitacora(reporteId?: string) {
   return contenedor.bitacora.listar(reporteId ? { reporteId } : {});
+}
+
+export async function cambiarEstatusReporte(reporteId: string, nuevoEstatus: ReporteCiudadano['estatus'], usuarioNombre: string, motivo?: string): Promise<ReporteCiudadano> {
+  const r = await contenedor.reportes.obtener(reporteId);
+  if (!r) throw new ErrorNoEncontrado();
+  if (r.estatus === 'Resuelto') throw new ErrorPermisos('El reporte resuelto no puede editarse');
+  if (nuevoEstatus === 'Resuelto') {
+    if (!r.cuadrillaAsignadaId) throw new ErrorValidacion('Se requiere cuadrilla asignada para resolver');
+  }
+  const anterior = r.estatus;
+  r.estatus = nuevoEstatus;
+  if (nuevoEstatus === 'Resuelto') r.fechaResolucion = new Date().toISOString();
+  await contenedor.reportes.actualizar(r);
+  await contenedor.bitacora.registrar({
+    id: crypto.randomUUID(),
+    reporteId: r.id,
+    folioReporte: r.folio,
+    accion: 'Cambio de estatus',
+    valorAnterior: anterior,
+    valorNuevo: nuevoEstatus,
+    motivo: motivo?.trim() || `Cambio de estatus a ${nuevoEstatus}`,
+    usuarioNombre,
+    timestamp: new Date().toISOString(),
+  });
+  return r;
 }

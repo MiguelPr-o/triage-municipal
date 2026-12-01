@@ -27,6 +27,7 @@ export interface ReporteCiudadano {
   cuadrillaAsignadaId?: string;
   fechaCreacion: string;
   fechaTurnado?: string;
+  fechaResolucion?: string;
 }
 
 export interface Colonia {
@@ -92,6 +93,7 @@ export function normalizarReporte(r: Partial<ReporteCiudadano>): ReporteCiudadan
     cuadrillaAsignadaId: r.cuadrillaAsignadaId,
     fechaCreacion: r.fechaCreacion ?? new Date().toISOString(),
     fechaTurnado: r.fechaTurnado,
+    fechaResolucion: r.fechaResolucion,
   };
 }
 
