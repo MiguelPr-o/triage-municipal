@@ -81,7 +81,7 @@ export default function Catalogos({ rol = 'Admin' }: { rol?: 'Capturista' | 'Sup
 
   return (
     <div>
-      <div className="flex gap-2 mb-4">
+      <div className="flex gap-4 mb-4">
         <button onClick={() => setTab('cuadrillas')} className={`px-4 py-2 rounded-lg ${tab === 'cuadrillas' ? 'bg-institucional-600 text-white' : 'bg-institucional-100'}`}>Cuadrillas</button>
         <button onClick={() => setTab('colonias')} className={`px-4 py-2 rounded-lg ${tab === 'colonias' ? 'bg-institucional-600 text-white' : 'bg-institucional-100'}`}>Colonias</button>
       </div>
@@ -90,8 +90,8 @@ export default function Catalogos({ rol = 'Admin' }: { rol?: 'Capturista' | 'Sup
       {cargando && <UI.EstadoCarga />}
 
       {tab === 'cuadrillas' && (
-        <div className="space-y-3">
-          <div className="flex gap-2 flex-wrap">
+        <div className="space-y-6">
+          <div className="flex gap-4 flex-wrap">
             <UI.CampoTexto value={busqueda} onChange={setBusqueda} placeholder="Buscar nombre/responsable" />
             <UI.Selector value={filtroEsp as any} opciones={[{ valor: '' as any, etiqueta: 'Todas especialidades' }, ...ESPECIALIDADES.map(e => ({ valor: e as any, etiqueta: e }))]} onChange={setFiltroEsp as any} />
             <UI.Selector value={filtroActiva as any} opciones={[{ valor: '' as any, etiqueta: 'Todos estados' }, { valor: 'true' as any, etiqueta: 'Activas' }, { valor: 'false' as any, etiqueta: 'Inactivas' }]} onChange={setFiltroActiva as any} />
@@ -105,7 +105,7 @@ export default function Catalogos({ rol = 'Admin' }: { rol?: 'Capturista' | 'Sup
               { clave: 'activa', titulo: 'Activa', render: (r: Cuadrilla) => r.activa ? 'Sí' : 'No' },
               { clave: 'reportesActivos', titulo: 'Reportes activos' },
               { clave: 'acciones', titulo: 'Acciones', render: (r: Cuadrilla) => (
-                <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
+                <div className="flex gap-4" onClick={(e) => e.stopPropagation()}>
                   <UI.Boton variante="secundario" onClick={() => setModalC(r)}>Editar</UI.Boton>
                   <UI.Boton variante={r.activa ? 'peligro' : 'primario'} onClick={() => toggleActiva(r)}>{r.activa ? 'Desactivar' : 'Activar'}</UI.Boton>
                 </div>
@@ -116,7 +116,7 @@ export default function Catalogos({ rol = 'Admin' }: { rol?: 'Capturista' | 'Sup
       )}
 
       {tab === 'colonias' && (
-        <div className="space-y-3">
+        <div className="space-y-6">
           {rol !== 'Admin' && <div className="text-alerta-500 text-sm">Solo Admin puede editar colonias.</div>}
           <UI.Boton onClick={() => { if (rol === 'Admin') setModalCol({ indiceConectividad: 'Medio' }); }} disabled={rol !== 'Admin'}>Nueva colonia</UI.Boton>
           {colonias.length === 0 ? <UI.EstadoVacio mensaje="Sin colonias" /> : (
@@ -126,7 +126,7 @@ export default function Catalogos({ rol = 'Admin' }: { rol?: 'Capturista' | 'Sup
               { clave: 'poblacion', titulo: 'Población' },
               { clave: 'indiceConectividad', titulo: 'Conectividad' },
               { clave: 'acciones', titulo: 'Acciones', render: (r: Colonia) => rol === 'Admin' ? (
-                <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
+                <div className="flex gap-4" onClick={(e) => e.stopPropagation()}>
                   <UI.Boton variante="secundario" onClick={() => setModalCol(r)}>Editar</UI.Boton>
                   <UI.Boton variante="peligro" onClick={() => eliminarColonia(r)}>Eliminar</UI.Boton>
                 </div>
@@ -137,7 +137,7 @@ export default function Catalogos({ rol = 'Admin' }: { rol?: 'Capturista' | 'Sup
       )}
 
       <UI.Modal abierto={!!modalC} titulo={modalC?.id ? 'Editar cuadrilla' : 'Nueva cuadrilla'} onCerrar={() => setModalC(null)}>
-        <div className="space-y-3">
+        <div className="space-y-6">
           <UI.CampoTexto etiqueta="Nombre" value={modalC?.nombre ?? ''} onChange={(v) => setModalC({ ...modalC, nombre: v })} />
           <UI.Selector etiqueta="Especialidad" value={(modalC?.especialidad as any) ?? ESPECIALIDADES[0]} opciones={ESPECIALIDADES.map(e => ({ valor: e as any, etiqueta: e }))} onChange={(v) => setModalC({ ...modalC, especialidad: v as any })} />
           <UI.CampoTexto etiqueta="Responsable" value={modalC?.responsable ?? ''} onChange={(v) => setModalC({ ...modalC, responsable: v })} />
@@ -147,7 +147,7 @@ export default function Catalogos({ rol = 'Admin' }: { rol?: 'Capturista' | 'Sup
       </UI.Modal>
 
       <UI.Modal abierto={!!modalCol} titulo={modalCol?.id ? 'Editar colonia' : 'Nueva colonia'} onCerrar={() => setModalCol(null)}>
-        <div className="space-y-3">
+        <div className="space-y-6">
           <UI.CampoTexto etiqueta="Nombre" value={modalCol?.nombre ?? ''} onChange={(v) => setModalCol({ ...modalCol, nombre: v })} />
           <UI.Selector etiqueta="Zona" value={(modalCol?.zona as any) ?? ZONAS[0]} opciones={ZONAS.map(z => ({ valor: z as any, etiqueta: z }))} onChange={(v) => setModalCol({ ...modalCol, zona: v as any })} />
           <UI.CampoTexto etiqueta="Población" type="number" value={String(modalCol?.poblacion ?? '')} onChange={(v) => setModalCol({ ...modalCol, poblacion: Number(v) })} />

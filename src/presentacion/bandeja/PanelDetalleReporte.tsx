@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { PanelLateral, Boton, Selector, AreaTexto, BadgePrioridad, BadgeCanal, IndicadorConfianzaIA } from '../ui';
+import { PanelLateral, Boton, Selector, AreaTexto, BadgePrioridad, BadgeCanal, IndicadorConfianzaIA, Modal } from '../ui';
 import { contenedor, turnarReporte } from '../../composicion';
 import type { ReporteCiudadano, Cuadrilla, Colonia } from '../../dominio';
 
@@ -14,7 +14,7 @@ export function PanelDetalleReporte({ abierto, reporte, onCerrar, onTurnado }: {
   const [cuadrillas, setCuadrillas] = useState<Cuadrilla[]>([]);
   const [colonia, setColonia] = useState<Colonia | null>(null);
   const [error, setError] = useState('');
-
+  const [fotoAmpliada, setFotoAmpliada] = useState(false);
   useEffect(() => {
     if (reporte) {
       setCategoriaFinal(reporte.categoriaFinal);
@@ -46,14 +46,15 @@ export function PanelDetalleReporte({ abierto, reporte, onCerrar, onTurnado }: {
   };
 
   return (
+    <>
     <PanelLateral abierto={abierto} titulo={`Detalle ${reporte.folio}`} onCerrar={onCerrar}>
-      <div className="space-y-4">
+      <div className="space-y-6 p-4">
         <div><BadgeCanal canal={reporte.canalOrigen} /> <BadgePrioridad prioridad={reporte.prioridadFinal} /></div>
         <div><strong>Texto original:</strong><p className="text-sm mt-1">{reporte.textoOriginal}</p></div>
         <div><strong>Colonia:</strong> {colonia?.nombre ?? reporte.coloniaId}</div>
         <div><strong>Referencia:</strong> {reporte.direccionReferencia || '—'}</div>
-        {reporte.fotoUrl && <img src={reporte.fotoUrl} alt="foto" className="rounded-lg max-h-48" />}
-        <div className="border-t pt-3">
+        {reporte.fotoUrl && <img src={reporte.fotoUrl} alt="foto" className="rounded-lg max-h-48 cursor-pointer" onClick={() => setFotoAmpliada(true)} />}
+        <div className="border-t pt-4 space-y-2">
           <p className="text-sm"><strong>Sugerido IA:</strong> {reporte.categoriaSugerida} · {reporte.prioridadSugerida}</p>
           <p className="text-sm"><strong>Motivo prioridad:</strong> {reporte.motivoPrioridad}</p>
           <IndicadorConfianzaIA valor={reporte.nivelConfianzaIA} />
@@ -66,5 +67,9 @@ export function PanelDetalleReporte({ abierto, reporte, onCerrar, onTurnado }: {
         <Boton onClick={turnar}>Turnar a Cuadrilla</Boton>
       </div>
     </PanelLateral>
+    <Modal abierto={fotoAmpliada} titulo="Fotografía" onCerrar={() => setFotoAmpliada(false)}>
+      {reporte.fotoUrl && <img src={reporte.fotoUrl} alt="foto" className="w-full" />}
+    </Modal>
+    </>
   );
 }

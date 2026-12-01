@@ -26,8 +26,8 @@ export default function FormularioTelefonico() {
   };
 
   return (
-    <form onSubmit={guardar} className="max-w-xl space-y-4">
-      <h2 className="text-xl font-bold">Registro Manual de Llamada Telefónica</h2>
+    <form onSubmit={guardar} className="max-w-xl space-y-6 p-4">
+      <h2 className="text-xl font-bold mb-2">Registro Manual de Llamada Telefónica</h2>
       <AreaTexto etiqueta="Texto reportado" value={texto} onChange={setTexto} />
       <Selector etiqueta="Colonia" value={coloniaId} opciones={colonias.map((c) => ({ valor: c.id, etiqueta: c.nombre }))} onChange={setColoniaId} />
       <CampoTexto etiqueta="Dirección de referencia" value={referencia} onChange={setReferencia} />

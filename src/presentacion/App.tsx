@@ -21,7 +21,8 @@ function navegar(ruta: string) {
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return <AppShell titulo="Triage Municipal Inteligente">{children}</AppShell>;
+  const { usuario, cerrarSesion } = useSesion();
+  return <AppShell titulo="Triage Municipal Inteligente" usuario={usuario} onCerrarSesion={cerrarSesion}>{children}</AppShell>;
 }
 
 function Contenido() {
