@@ -1,32 +1,38 @@
-# Brief del Proyecto: Sistema de Triage Inteligente de Reportes Ciudadanos
+# Brief del Sistema: Triage Municipal Inteligente
 
-## 1. Objetivo Medible
-Reducir el tiempo de envío del 90% de los reportes ciudadanos de 3 días a un máximo de 4 horas mediante una plataforma web local que recibe reportes multicanal (WhatsApp, Facebook y llamadas telefónicas), los clasifica automáticamente por tipo de servicio, sugiere un nivel de prioridad con equidad territorial y los canaliza a la cuadrilla responsable bajo validación humana.
+## 1. Objetivo y Alcance
+Aplicación web local-first desarrollada con TypeScript, Vite y base de datos local en navegador (IndexedDB / Dexie) para recibir, priorizar, asignar y dar seguimiento a reportes ciudadanos de servicios públicos municipales, manteniendo un registro auditable en la bitácora de transparencia.
 
-## 2. Roles de Usuario
-1. **Capturista / Operador**: Revisa reportes entrantes, valida o corrige la clasificación y prioridad sugeridas por la IA (especialmente cuando `nivelConfianzaIA < 75%`), registra reportes telefónicos y turna a cuadrilla.
-2. **Supervisor de Servicios Públicos**: Audita reportes urgentes, consulta métricas por colonia y tipo de falla, revisa la bitácora de transparencia y administra cuadrillas.
-3. **Administrador del Sistema**: Gestiona usuarios, roles, catálogo de colonias (con dato de población) y reglas de prioridad.
+## 2. Roles de Usuario y Control de Acceso
+El sistema debe contar con gestión explícita de roles de usuario y validación de permisos tanto en la interfaz como en los casos de uso:
+- **Administrador:** Acceso total a bandeja, captura de reportes, asignación de cuadrillas, cierre/resolución, gestión de catálogos, bitácora y métricas.
+- **Operador / Capturista:** Puede registrar nuevos reportes (incluyendo captura telefónica), consultar la bandeja y apoyar en el seguimiento según reglas definidas.
+- **Coordinador / Cuadrilla:** Puede consultar reportes asignados, actualizar avance o marcar como resuelto con evidencia/observaciones, sin modificar catálogos maestros.
+- *(Nota: Si un rol no tiene permiso para una acción, el control debe mostrarse deshabilitado o restringido con mensaje claro, y el caso de uso debe rechazar la operación no autorizada).*
 
-## 3. Entidades Principales y Campos
-- **ReporteCiudadano**: `id`, `folio`, `canalOrigen` (`WhatsApp` | `Facebook` | `Llamada`), `textoOriginal`, `textoLimpio`, `categoriaSugerida` (`Bache` | `Fuga de agua` | `Alumbrado público` | `Acumulación de basura` | `Drenaje colapsado`), `categoriaFinal`, `nivelConfianzaIA` (0-100), `requiereRevisionManual` (boolean), `prioridadSugerida` (`Alta` | `Media` | `Baja`), `prioridadFinal`, `motivoPrioridad`, `coloniaId`, `direccionReferencia`, `fotoUrl` (opcional, solo consulta en Fase 1), `estatus` (`Recibido` | `En revisión` | `Turnado` | `En atención` | `Resuelto`), `cuadrillaAsignadaId`, `fechaCreacion`, `fechaTurnado`.
-- **Colonia**: `id`, `nombre`, `poblacion`, `zona`, `indiceConectividad` (`Alto` | `Medio` | `Bajo`).
-- **Cuadrilla**: `id`, `nombre`, `especialidad` (las 5 categorías), `responsable`, `activa` (boolean), `reportesActivos`.
-- **RegistroBitacora (Inalterable)**: `id`, `reporteId`, `folioReporte`, `accion` (`Creación` | `Clasificación IA` | `Cambio de prioridad` | `Corrección manual` | `Turnado` | `Cambio de estatus`), `valorAnterior`, `valorNuevo`, `motivo`, `usuarioNombre`, `timestamp`.
-- **Usuario**: `id`, `nombre`, `correo`, `rol` (`Capturista` | `Supervisor` | `Admin`), `activo`.
+## 3. Reglas de Negocio Críticas
+1. **Sincronización de selectores (`<select>`):** Todo selector con opción predeterminada (como asignación de cuadrillas o especialidad/rol en catálogos) debe mantener su estado en React sincronizado con el valor real (`id` o clave) de la opción seleccionada desde el primer render o carga de datos, para que guardar sin cambiar manualmente la opción predeterminada sea válido.
+2. **Ciclo de vida y estado `Resuelto`:**
+   - Debe existir una vía clara y funcional para cambiar el estado de un reporte a `Resuelto` (verificando prerequisitos definidos por el dominio, como cuadrilla asignada si aplica).
+   - Una vez que un reporte queda en estado `Resuelto`, su edición, reasignación de cuadrilla o modificación de datos base debe quedar bloqueada tanto en la UI (modo solo lectura / controles deshabilitados o bloqueados) como en la capa de dominio/casos de uso.
+3. **Bitácora de transparencia:** Cada alta de reporte, asignación de cuadrilla, cambio de estado o acción relevante debe quedar asentada con fecha, actor/rol y detalle.
+4. **Datos semilla:** Al iniciar con la base local vacía, el sistema debe cargar datos de prueba realistas (reportes de distintas categorías y prioridades, colonias, cuadrillas y eventos de bitácora) para que las vistas sean útiles desde el primer acceso.
 
-## 4. Reglas de Negocio Clave
-1. **Supervisión humana obligatoria (Human-in-the-loop)**: La IA sugiere categoría y prioridad, pero el personal operativo valida y conserva la decisión final antes de turnar.
-2. **Umbral de baja confianza IA**: Si `nivelConfianzaIA < 75`, `requiereRevisionManual = true` y se alerta visualmente en la bandeja del capturista.
-3. **Equidad territorial (anti-sesgo por brecha digital)**: La prioridad no depende solo del volumen de reportes por colonia; pondera la gravedad de la falla (fugas de agua y drenajes colapsados tienen prioridad Alta por defecto) junto con la población e índice de conectividad de la colonia.
-4. **Bitácora inalterable (Transparencia)**: Cada acción sobre un reporte genera un registro automático en `RegistroBitacora` con fecha/hora, usuario y motivo. No existen métodos ni botones para editar o eliminar registros históricos.
-5. **Fotografías adjuntas (Alcance Fase 1)**: Se almacenan y visualizan localmente como referencia visual; no se procesan con visión artificial en esta versión.
-6. **Base de datos local y dependencias gratuitas**: Todo el sistema opera de forma 100% local utilizando una base de datos local (como `IndexedDB` / `Dexie` en el navegador o motor local equivalente) para almacenar reportes, catálogos y la bitácora inalterable con persistencia ante recargas y latencia simulada para apreciar estados de carga. Se permiten dependencias gratuitas y de código abierto cuando sean necesarias (previa aprobación del Orquestador), sin requerir servidor remoto ni API externa.
+## 4. Pantallas y Estándares de Interfaz
+- **Layout único:** Debe existir un solo menú de navegación principal. Ninguna vista secundaria (como Bitácora de Transparencia) debe duplicar el menú ni el encabezado global.
+- **Espaciado y legibilidad:** Aplicar separación consistente (`gap`, `padding`, `space-y`) entre tarjetas, filtros, formularios y tablas para evitar elementos encimados o pegados.
+- **Módulos esperados:**
+  - Acceso / Selección de rol o sesión local.
+  - Bandeja de reportes con filtros, detalle, asignación de cuadrilla y cambio de estado.
+  - Nuevo reporte (incluyendo flujo de reporte telefónico).
+  - Catálogos (colonias, cuadrillas, categorías/roles) con formularios validados.
+  - Bitácora de transparencia filtrable.
+  - Métricas / resumen operativo.
 
-## 5. Pantallas Requeridas
-1. **Inicio de Sesión** (`/login`)
-2. **Bandeja Unificada de Triage y Detalle de Reporte** (`/bandeja`)
-3. **Registro Manual de Llamada Telefónica** (`/bandeja/nuevo-telefonico`)
-4. **Bitácora de Transparencia e Historial** (`/bitacora`)
-5. **Tablero de Métricas y Equidad Territorial** (`/metricas`)
-6. **Gestión de Cuadrillas y Colonias** (`/catalogos`)
+## 5. Criterios de Aceptación
+- Crear un reporte desde el formulario funciona y aparece en la bandeja y bitácora.
+- Asignar la primera cuadrilla predeterminada sin tocar el desplegable guarda correctamente.
+- Guardar en Catálogos dejando el valor predeterminado (ej. "Baches") guarda sin error de campo obligatorio.
+- Cambiar un reporte a `Resuelto` funciona y, tras ello, el reporte no permite editarse.
+- Cada rol respeta sus permisos en la interfaz y en la lógica.
+- `npm run build` finaliza con 0 errores de TypeScript ni de compilación.
