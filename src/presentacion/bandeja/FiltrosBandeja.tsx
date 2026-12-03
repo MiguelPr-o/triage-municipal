@@ -19,7 +19,7 @@ export function FiltrosBandeja({ filtros, onChange }: { filtros: FiltrosBandejaS
   const set = (patch: Partial<FiltrosBandejaState>) => onChange({ ...filtros, ...patch });
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-7 gap-4 mb-6">
-      <CampoTexto etiqueta="Búsqueda" value={filtros.busqueda} onChange={(v) => set({ busqueda: v })} placeholder="Folio o texto" />
+      <CampoTexto etiqueta="Búsqueda" value={filtros.busqueda} onChange={(v) => set({ busqueda: v })} placeholder="Folio o texto (parcial, sin mayúsculas)" />
       <label className="flex flex-col gap-2">
         <span className="text-sm font-medium text-institucional-900">Canal</span>
         <select value={filtros.canalOrigen} onChange={(e) => set({ canalOrigen: e.target.value })} className="px-3 py-2 rounded-lg border border-institucional-200 bg-white">

@@ -19,9 +19,17 @@ export class RepositorioReportes implements IRepositorioReportes {
     if (filtros?.estatus) items = items.filter((r) => r.estatus === filtros.estatus);
     if (filtros?.coloniaId) items = items.filter((r) => r.coloniaId === filtros.coloniaId);
     if (filtros?.busqueda) {
-      const q = filtros.busqueda.toLowerCase();
-      items = items.filter((r) => r.folio.toLowerCase().includes(q) || r.textoOriginal.toLowerCase().includes(q));
+      // Búsqueda por folio (y texto) insensible a mayúsculas/minúsculas y por coincidencia parcial.
+      const q = filtros.busqueda.trim().toLowerCase();
+      if (q) {
+        items = items.filter((r) =>
+          (r.folio ?? '').toLowerCase().includes(q) ||
+          (r.textoOriginal ?? '').toLowerCase().includes(q),
+        );
+      }
     }
+    // Por defecto, los reportes más recientes primero.
+    items.sort((a, b) => (b.fechaCreacion ?? '').localeCompare(a.fechaCreacion ?? ''));
     const total = items.length;
     return { items: paginar(items, filtros), total };
   }

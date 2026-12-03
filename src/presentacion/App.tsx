@@ -5,6 +5,7 @@ import { PaginaBandeja, FormularioTelefonico } from './bandeja';
 import Catalogos from './catalogos/Catalogos';
 import Bitacora from './bitacora';
 import Metricas from './metricas';
+import { Usuarios } from './usuarios';
 
 function useHashPath() {
   const [path, setPath] = useState(window.location.hash.replace(/^#/, '') || '/');
@@ -35,6 +36,7 @@ function Contenido() {
   if (path === '/bitacora') return <Shell><Bitacora /></Shell>;
   if (path === '/metricas') return <Shell><Metricas /></Shell>;
   if (path === '/catalogos') return <Shell><RutaProtegida roles={['Admin']}><Catalogos /></RutaProtegida></Shell>;
+  if (path === '/usuarios') return <Shell><RutaProtegida roles={['Admin']}><Usuarios /></RutaProtegida></Shell>;
   return <Shell><PaginaBandeja /></Shell>;
 }
 

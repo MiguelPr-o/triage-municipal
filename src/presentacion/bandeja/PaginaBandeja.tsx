@@ -6,13 +6,25 @@ import { TablaBandeja } from './TablaBandeja';
 import { PanelDetalleReporte } from './PanelDetalleReporte';
 import type { FiltrosBandejaState } from './FiltrosBandeja';
 import type { ReporteCiudadano as RC } from '../../dominio';
+import { leerFolioBuscado, limpiarFolioBuscado } from './filtroFolio';
 
 export default function PaginaBandeja() {
   const [reportes, setReportes] = useState<RC[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
   const [seleccionado, setSeleccionado] = useState<RC | null>(null);
-  const [filtros, setFiltros] = useState<FiltrosBandejaState>({ busqueda: '', canalOrigen: '', estatus: '', categoriaFinal: '', prioridadFinal: '', coloniaId: '', soloRevisionManual: false });
+  // Si se llega desde el alta telefónica, el folio recién creado queda aplicado al instante.
+  const [filtros, setFiltros] = useState<FiltrosBandejaState>(() => ({
+    busqueda: leerFolioBuscado(),
+    canalOrigen: '',
+    estatus: '',
+    categoriaFinal: '',
+    prioridadFinal: '',
+    coloniaId: '',
+    soloRevisionManual: false,
+  }));
+
+  useEffect(() => { limpiarFolioBuscado(); }, []);
 
   const cargar = async () => {
     setCargando(true); setError('');
@@ -35,6 +47,12 @@ export default function PaginaBandeja() {
     <div className="space-y-6 p-4 md:p-6">
       <h2 className="text-xl font-bold">Bandeja Unificada de Triage</h2>
       <FiltrosBandeja filtros={filtros} onChange={setFiltros} />
+      {filtros.busqueda.trim() && (
+        <div className="flex flex-wrap items-center gap-2 text-sm text-institucional-600">
+          <span>Mostrando resultados para <strong className="font-mono text-institucional-900">{filtros.busqueda.trim()}</strong> (coincidencia parcial, sin distinción de mayúsculas)</span>
+          <button type="button" onClick={() => setFiltros((f) => ({ ...f, busqueda: '' }))} className="text-institucional-600 underline hover:text-institucional-900">Limpiar búsqueda</button>
+        </div>
+      )}
       {cargando && <EstadoCarga />}
       {error && <EstadoError mensaje={error} onReintentar={cargar} />}
       {!cargando && !error && reportes.length === 0 && <EstadoVacio mensaje="No hay reportes pendientes" />}

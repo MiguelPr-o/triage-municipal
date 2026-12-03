@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import type { Prioridad, CanalOrigen, RegistroBitacora, Usuario } from '../../dominio';
+import type { Prioridad, CanalOrigen, RegistroBitacora, Usuario, Rol } from '../../dominio';
 
 export function Icono({ nombre, className = '' }: { nombre: string; className?: string }) {
   return <span className={`material-symbols-outlined ${className}`}>{nombre}</span>;
@@ -183,16 +183,34 @@ export function EstadoError({ mensaje = 'Ocurrió un error', onReintentar }: { m
 
 export type KpiResumen = { titulo: string; valor: string | number; icono?: string };
 
-const NAV_ITEMS = [
+/** Elemento del menú lateral. `roles` enumera los roles con permiso; si se omite, es visible para todos. */
+export type ElementoNav = {
+  ruta: string;
+  etiqueta: string;
+  icono: string;
+  roles?: Rol[];
+};
+
+export const NAV_ITEMS: ElementoNav[] = [
   { ruta: '#/bandeja', etiqueta: 'Bandeja de triage', icono: 'inbox' },
   { ruta: '#/bandeja/nuevo-telefonico', etiqueta: 'Nuevo reporte telefónico', icono: 'add_call' },
   { ruta: '#/bitacora', etiqueta: 'Bitácora de transparencia', icono: 'history' },
   { ruta: '#/metricas', etiqueta: 'Métricas y equidad', icono: 'analytics' },
   { ruta: '#/catalogos', etiqueta: 'Catálogos', icono: 'settings' },
+  // Gestión de usuarios: acceso exclusivo para Admin.
+  { ruta: '#/usuarios', etiqueta: 'Gestión de usuarios', icono: 'manage_accounts', roles: ['Admin'] },
 ];
+
+/** True cuando el rol activo tiene permiso para ver el elemento del menú. */
+export function tienePermisoNav(item: ElementoNav, rol?: Rol): boolean {
+  return !item.roles || (rol !== undefined && item.roles.includes(rol));
+}
 
 export function AppShell({ children, titulo = 'Triage Municipal', usuario, onCerrarSesion, kpis }: { children: React.ReactNode; titulo?: string; usuario?: Usuario | null; onCerrarSesion?: () => void; kpis?: KpiResumen[] }) {
   const [colapsado, setColapsado] = useState(false);
+  // Ocultar en el menú cualquier apartado para el que el rol activo no tiene permiso.
+  const navVisibles = NAV_ITEMS.filter((item) => tienePermisoNav(item, usuario?.rol));
+  const rutaActiva = window.location.hash;
   const iniciales = usuario ? usuario.nombre.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase() : '?';
   return (
     <div className="flex min-h-screen bg-institucional-50">
@@ -201,13 +219,18 @@ export function AppShell({ children, titulo = 'Triage Municipal', usuario, onCer
         <button onClick={() => setColapsado(!colapsado)} className="m-2 self-start text-white/70 hover:text-white rounded-lg p-1" aria-label="Colapsar barra lateral">
           <Icono nombre={colapsado ? 'chevron_right' : 'chevron_left'} />
         </button>
-        <nav className="flex-1 px-2 space-y-1">
-          {NAV_ITEMS.map((item) => (
-            <a key={item.ruta} href={item.ruta} className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-white/80 hover:bg-white/10 hover:text-white transition-colors ${colapsado ? 'justify-center' : ''}`} title={item.etiqueta}>
-              <Icono nombre={item.icono} className="text-lg" />
-              {!colapsado && <span>{item.etiqueta}</span>}
-            </a>
-          ))}
+        <nav className="flex-1 px-2 space-y-1" aria-label="Navegación principal">
+          {navVisibles.map((item) => {
+            const activo = rutaActiva === item.ruta;
+            return (
+              <a key={item.ruta} href={item.ruta} aria-current={activo ? 'page' : undefined}
+                className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${activo ? 'bg-institucional-700 text-white' : 'text-white/80 hover:bg-white/10 hover:text-white'} ${colapsado ? 'justify-center' : ''}`}
+                title={item.etiqueta}>
+                <Icono nombre={item.icono} className="text-lg" />
+                {!colapsado && <span>{item.etiqueta}</span>}
+              </a>
+            );
+          })}
         </nav>
         {usuario && !colapsado && (
           <div className="p-4 border-t border-white/10 text-xs text-white/70">
